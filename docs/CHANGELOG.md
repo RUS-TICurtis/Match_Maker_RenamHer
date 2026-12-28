@@ -136,3 +136,7 @@
 - **Added**: `.github/workflows/android-release.yml` — runs `:shared:testDebugUnitTest`, builds debug-signed `arm64-v8a` and `universal` release APKs, quantizes exact APK & component sizes to `$GITHUB_STEP_SUMMARY` and release notes, uploads artifacts, and publishes/updates GitHub Release (`latest` or `v*` tag).
 - **Added**: `.github/workflows/ios-release.yml` — builds KMP `Shared.framework` (`iosArm64` + `iosSimulatorArm64`), packages `Shared.xcframework` + `iosApp/`, quantizes framework sizes to `$GITHUB_STEP_SUMMARY` and release notes, uploads artifacts, and appends to GitHub Release.
 - **Updated**: `composeApp/build.gradle.kts` sets `signingConfig = signingConfigs.getByName("debug")` on `release` so APKs are directly sideloadable until a release keystore is configured.
+
+## 2026-12-28 — Expanded Multi-Architecture CI Builds (Android & iOS)
+- **Android (`android-release.yml`)**: Now builds, quantizes, uploads, and publishes debug-signed release APKs for `arm64-v8a`, `armeabi-v7a`, `x86_64`, and `universal`.
+- **iOS (`ios-release.yml`)**: Now builds, quantizes, uploads, and publishes per-architecture `Shared.framework` zips (`iosArm64`, `iosSimulatorArm64`, `iosX64`) plus a universal `Shared.xcframework` merging both simulator slices via `lipo`.
