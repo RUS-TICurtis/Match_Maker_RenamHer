@@ -91,5 +91,6 @@ data class AppSettings(
     val backgroundRemovalEnabled: Boolean = false,
     val removeBgApiKey: String = "",
     val wardrobeColumns: Int = 2,
-    val confirmBeforeDelete: Boolean = true
+    val confirmBeforeDelete: Boolean = true,
+    val presetsCleared: Boolean = false
 )

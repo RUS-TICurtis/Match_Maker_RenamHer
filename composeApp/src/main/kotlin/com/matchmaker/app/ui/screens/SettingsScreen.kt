@@ -14,6 +14,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +32,7 @@ import com.matchmaker.shared.presentation.viewmodel.SettingsViewModel
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel) {
     val settings by viewModel.settings.collectAsState()
+    var showClearWardrobeConfirm by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
 
     Column(
@@ -84,25 +86,60 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
         }
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+        Text("Wardrobe & Presets", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Starter presets are loaded from web URLs (not bundled in the APK). Clear them anytime to use only your own items.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        OutlinedButton(
+            onClick = { showClearWardrobeConfirm = true },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Clear Wardrobe Items (Start Empty)")
+        }
+        OutlinedButton(
+            onClick = viewModel::loadStarterPresets,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Load Starter Presets")
+        }
         Button(
             onClick = { showResetConfirm = true },
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Reset Wardrobe Data")
+            Text("Reset All Data")
         }
+    }
+
+    if (showClearWardrobeConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearWardrobeConfirm = false },
+            title = { Text("Clear all wardrobe items?") },
+            text = { Text("This removes every item (including starter presets). Your wardrobe stays empty until you add your own items or tap Load Starter Presets.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.clearWardrobeItems()
+                    showClearWardrobeConfirm = false
+                }) { Text("Clear") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearWardrobeConfirm = false }) { Text("Cancel") }
+            }
+        )
     }
 
     if (showResetConfirm) {
         AlertDialog(
             onDismissRequest = { showResetConfirm = false },
             title = { Text("Reset all data?") },
-            text = { Text("This clears saved outfits, plans, and settings, and restores the starter wardrobe.") },
+            text = { Text("This clears all wardrobe items, saved outfits, plans, and settings.") },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.clearAllData()
+                    viewModel.clearAllData(restorePresets = false)
                     showResetConfirm = false
-                }) { Text("Reset") }
+                }) { Text("Reset Empty") }
             },
             dismissButton = {
                 TextButton(onClick = { showResetConfirm = false }) { Text("Cancel") }

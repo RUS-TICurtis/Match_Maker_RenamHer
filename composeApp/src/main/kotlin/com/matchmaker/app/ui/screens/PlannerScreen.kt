@@ -14,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.Circle
+import com.matchmaker.app.ui.theme.AppIcons
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -67,7 +67,7 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
                                 onClick = { viewModel.upsertPlan(plan.copy(isCompleted = !plan.isCompleted)) }
                             ) {
                                 Icon(
-                                    imageVector = if (plan.isCompleted) Icons.Default.CheckCircle else Icons.Outlined.Circle,
+                                    imageVector = if (plan.isCompleted) Icons.Default.CheckCircle else AppIcons.CircleOutline,
                                     contentDescription = "Toggle completed",
                                     tint = if (plan.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )

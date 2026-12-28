@@ -113,7 +113,15 @@ class SettingsViewModel(private val repository: MatchMakerRepository) : ViewMode
         viewModelScope.launch { repository.saveSettings(next) }
     }
 
-    fun clearAllData() {
-        viewModelScope.launch { repository.clearAllData() }
+    fun clearWardrobeItems() {
+        viewModelScope.launch { repository.clearWardrobeItems() }
+    }
+
+    fun loadStarterPresets() {
+        viewModelScope.launch { repository.loadStarterPresets() }
+    }
+
+    fun clearAllData(restorePresets: Boolean = false) {
+        viewModelScope.launch { repository.clearAllData(restorePresets) }
     }
 }

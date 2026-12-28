@@ -3,7 +3,7 @@ package com.matchmaker.shared.data.local
 import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 
 fun getDatabaseBuilder(context: Context): RoomDatabase.Builder<MatchMakerDatabase> {
@@ -13,9 +13,14 @@ fun getDatabaseBuilder(context: Context): RoomDatabase.Builder<MatchMakerDatabas
         context = appContext,
         name = dbFile.absolutePath
     )
-        .setDriver(BundledSQLiteDriver())
+        .setDriver(AndroidSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
 }
 
+@Volatile
+private var cachedDatabase: MatchMakerDatabase? = null
+
 fun createDatabase(context: Context): MatchMakerDatabase =
-    getDatabaseBuilder(context).build()
+    cachedDatabase ?: synchronized(MatchMakerDatabase::class) {
+        cachedDatabase ?: getDatabaseBuilder(context).build().also { cachedDatabase = it }
+    }

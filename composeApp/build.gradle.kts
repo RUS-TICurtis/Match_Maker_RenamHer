@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+val targetAbi: String? = providers.gradleProperty("targetAbi").orNull
+
 android {
     namespace = "com.matchmaker.app"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -16,6 +18,23 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0.0"
+
+        if (!targetAbi.isNullOrBlank()) {
+            ndk {
+                abiFilters.addAll(targetAbi.split(",").map { it.trim() }.filter { it.isNotEmpty() })
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
     }
 
     buildFeatures {
@@ -41,7 +60,6 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
-    implementation(libs.compose.material.icons.extended)
     debugImplementation(libs.compose.ui.tooling)
 
     implementation(libs.androidx.activity.compose)

@@ -2,12 +2,8 @@ package com.matchmaker.app.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Checkroom
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.Style
+import com.matchmaker.app.ui.theme.AppIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -15,9 +11,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -37,11 +33,11 @@ import com.matchmaker.shared.presentation.viewmodel.SettingsViewModel
 import com.matchmaker.shared.presentation.viewmodel.WardrobeViewModel
 
 private enum class AppRoute(val route: String, val label: String, val icon: ImageVector) {
-    HOME("home", "Match", Icons.Default.Shuffle),
-    WARDROBE("wardrobe", "Wardrobe", Icons.Default.Checkroom),
-    OUTFITS("outfits", "Outfits", Icons.Default.Style),
-    PLANNER("planner", "Planner", Icons.Default.CalendarMonth),
-    RULES("rules", "Rules", Icons.Default.Palette),
+    HOME("home", "Match", AppIcons.Shuffle),
+    WARDROBE("wardrobe", "Wardrobe", AppIcons.Checkroom),
+    OUTFITS("outfits", "Outfits", AppIcons.Style),
+    PLANNER("planner", "Planner", AppIcons.Calendar),
+    RULES("rules", "Rules", AppIcons.Palette),
     SETTINGS("settings", "Settings", Icons.Default.Settings)
 }
 
@@ -51,12 +47,12 @@ fun AppNavHost(repository: MatchMakerRepository) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
-    val homeVm = remember { HomeViewModel(repository) }
-    val wardrobeVm = remember { WardrobeViewModel(repository) }
-    val outfitsVm = remember { OutfitsViewModel(repository) }
-    val plannerVm = remember { PlannerViewModel(repository) }
-    val rulesVm = remember { RulesViewModel() }
-    val settingsVm = remember { SettingsViewModel(repository) }
+    val homeVm: HomeViewModel = viewModel { HomeViewModel(repository) }
+    val wardrobeVm: WardrobeViewModel = viewModel { WardrobeViewModel(repository) }
+    val outfitsVm: OutfitsViewModel = viewModel { OutfitsViewModel(repository) }
+    val plannerVm: PlannerViewModel = viewModel { PlannerViewModel(repository) }
+    val rulesVm: RulesViewModel = viewModel { RulesViewModel() }
+    val settingsVm: SettingsViewModel = viewModel { SettingsViewModel(repository) }
 
     Scaffold(
         bottomBar = {

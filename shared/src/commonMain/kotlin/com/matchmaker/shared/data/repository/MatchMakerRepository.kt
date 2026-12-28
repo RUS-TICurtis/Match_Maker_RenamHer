@@ -13,6 +13,7 @@ import com.matchmaker.shared.domain.model.WardrobeCategory
 import com.matchmaker.shared.domain.model.WardrobeItem
 import com.matchmaker.shared.domain.rules.SeedWardrobeData
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -37,9 +38,22 @@ class MatchMakerRepository(
         }
 
     suspend fun seedIfEmpty() {
-        if (db.wardrobeDao().count() == 0) {
+        val currentSettings = settings.first()
+        if (!currentSettings.presetsCleared && db.wardrobeDao().count() == 0) {
             db.wardrobeDao().upsertAll(SeedWardrobeData.initialItems.map { it.toEntity() })
         }
+    }
+
+    suspend fun clearWardrobeItems() {
+        val currentSettings = settings.first()
+        db.wardrobeDao().clearAll()
+        saveSettings(currentSettings.copy(presetsCleared = true))
+    }
+
+    suspend fun loadStarterPresets() {
+        val currentSettings = settings.first()
+        db.wardrobeDao().upsertAll(SeedWardrobeData.initialItems.map { it.toEntity() })
+        saveSettings(currentSettings.copy(presetsCleared = false))
     }
 
     suspend fun upsertWardrobeItem(item: WardrobeItem) =
@@ -63,12 +77,15 @@ class MatchMakerRepository(
     suspend fun saveSettings(settings: AppSettings) =
         db.settingsDao().upsert(AppSettingsEntity(settingsJson = json.encodeToString(settings)))
 
-    suspend fun clearAllData() {
+    suspend fun clearAllData(restorePresets: Boolean = false) {
         db.wardrobeDao().clearAll()
         db.outfitDao().clearAll()
         db.plannerDao().clearAll()
         db.settingsDao().clearAll()
-        seedIfEmpty()
+        saveSettings(AppSettings(presetsCleared = !restorePresets))
+        if (restorePresets) {
+            seedIfEmpty()
+        }
     }
 
     private fun WardrobeItemEntity.toDomain() = WardrobeItem(

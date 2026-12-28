@@ -17,10 +17,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.outlined.LockOpen
+import com.matchmaker.app.ui.theme.AppIcons
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -195,7 +193,7 @@ fun SlotMachineTier(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = if (isLocked) Icons.Default.Lock else Icons.Outlined.LockOpen,
+                imageVector = if (isLocked) Icons.Default.Lock else AppIcons.LockOpen,
                 contentDescription = if (isLocked) "Unlock $title" else "Lock $title",
                 tint = if (isLocked) Color.Black else Color.White,
                 modifier = Modifier.size(13.dp)
@@ -251,7 +249,7 @@ private fun ChevronButton(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = if (isLeft) Icons.Default.ChevronLeft else Icons.Default.ChevronRight,
+            imageVector = if (isLeft) AppIcons.ChevronLeft else AppIcons.ChevronRight,
             contentDescription = if (isLeft) "Previous" else "Next",
             tint = Color.White,
             modifier = Modifier.size(18.dp)

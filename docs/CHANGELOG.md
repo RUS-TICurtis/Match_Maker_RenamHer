@@ -113,3 +113,21 @@
 - **Removed**: `src/`, `android/`, `node_modules/`, `.expo/`, `app.json`, `eas.json`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.js`, `expo-env.d.ts`.
 - **Promoted**: Moved all KMP project files from `kmp/` to the repository root (`settings.gradle.kts`, `build.gradle.kts`, `gradle/`, `gradlew`, `gradlew.bat`, `build_android.ps1`, `shared/`, `composeApp/`, `iosApp/`).
 - **Updated**: `.gitignore` replaced with KMP/Gradle/Android/iOS ignore rules.
+
+## 2026-12-28 — Lifecycle-Scoped ViewModels in `AppNavHost.kt`
+- **Updated**: Replaced `remember { ... }` with `viewModel { ... }` (`androidx.lifecycle.viewmodel.compose.viewModel`) in `composeApp/src/main/kotlin/com/matchmaker/app/ui/AppNavHost.kt` so all 6 ViewModels (`HomeViewModel`, `WardrobeViewModel`, `OutfitsViewModel`, `PlannerViewModel`, `RulesViewModel`, `SettingsViewModel`) are retained across configuration changes / activity recreation.
+
+## 2026-12-28 — APK Size Optimization (18.41 MB → 3.22 MB) & Preset Controls
+- **Replaced `material-icons-extended`**: Added inline `AppIcons.kt` (~125 lines) and updated `AppNavHost.kt`, `AddWardrobeItemSheet.kt`, `DayThemeBanner.kt`, `SlotMachineTier.kt`, and `PlannerScreen.kt`. Removed `compose-material-icons-extended` from `gradle/libs.versions.toml` and `composeApp/build.gradle.kts`.
+- **Enabled R8 & ABI Filtering**: Configured `isMinifyEnabled = true`, `isShrinkResources = true`, `composeApp/proguard-rules.pro`, and `-PtargetAbi` → `ndk.abiFilters` in `composeApp/build.gradle.kts`.
+- **Preset Controls**: Added `presetsCleared` to `AppSettings` (`WardrobeModels.kt`), updated `MatchMakerRepository.kt` (`seedIfEmpty()`, `clearWardrobeItems()`, `loadStarterPresets()`, `clearAllData(restorePresets)`), `FeatureViewModels.kt`, and `SettingsScreen.kt` (buttons to clear wardrobe and stay empty, load starter presets, or reset all data).
+- **Cleaned Up Repo**: Removed unused leftover Expo `assets/` directory.
+- **Verified**: `:shared:testDebugUnitTest :composeApp:assembleRelease -PtargetAbi=arm64-v8a --no-daemon` passed (`BUILD SUCCESSFUL`). Release APK dropped from **18.41 MB** to **3.22 MB** (**-82.5%**).
+
+## 2026-12-28 — Singleton Android Room Database Instance
+- **Updated**: `DatabaseBuilder.android.kt` caches `MatchMakerDatabase` behind double-checked locking so `MainActivity.onCreate` reuses a single Room instance across configuration changes / rotations.
+
+## 2026-12-28 — Split SQLite Driver (Android OS vs. iOS Bundled)
+- **Updated**: Moved `androidx-sqlite-bundled` from `commonMain` to `iosMain` and added `androidx-sqlite-framework` to `androidMain` in `gradle/libs.versions.toml` and `shared/build.gradle.kts`.
+- **Updated**: Switched `DatabaseBuilder.android.kt` to `AndroidSQLiteDriver()`; `DatabaseBuilder.ios.kt` keeps `BundledSQLiteDriver()`.
+- **Verified**: `:shared:testDebugUnitTest :composeApp:assembleRelease -PtargetAbi=arm64-v8a --no-daemon` passed (`BUILD SUCCESSFUL`). Release APK dropped from **3.22 MB** to **~1.55 MB** (**-91.6%** from original 18.41 MB).
