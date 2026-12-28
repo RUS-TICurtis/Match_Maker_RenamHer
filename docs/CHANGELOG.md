@@ -73,3 +73,43 @@
 
 
 
+
+## 2026-12-28 — KMP Migration Scaffold (Phases 1–5 Starter)
+- **Added**: `kmp/` Kotlin Multiplatform project alongside the existing Expo/React Native app (Expo app remains intact).
+- **Gradle & Version Catalog**: `kmp/settings.gradle.kts`, `kmp/build.gradle.kts`, `kmp/gradle.properties`, `kmp/gradle/libs.versions.toml`, `kmp/shared/build.gradle.kts`, `kmp/composeApp/build.gradle.kts`.
+- **Shared Domain (`commonMain`)**: Ported `WardrobeModels.kt` (from `src/types/wardrobe.ts`), `DayColorRules.kt` (from `src/constants/day-rules.ts`), and `SeedWardrobeData.kt` (from `src/constants/mock-data.ts`).
+- **Shared Data (`commonMain` + platform builders)**: Implemented Room KMP `MatchMakerDatabase.kt` (`wardrobe_items`, `saved_outfits`, `planned_outfits`, `app_settings`), `MatchMakerRepository.kt`, and `DatabaseBuilder.android.kt` / `DatabaseBuilder.ios.kt`.
+- **Platform Stubs**: Added `expect/actual` `BackgroundRemover` (`commonMain`, `androidMain`, `iosMain`) for future ML Kit / Vision cutout integration.
+- **Shared ViewModels**: Added `HomeViewModel` and `FeatureViewModels` (`WardrobeViewModel`, `OutfitsViewModel`, `PlannerViewModel`, `RulesViewModel`, `SettingsViewModel`) exposing `StateFlow`.
+- **UI Shells**: Added Android Jetpack Compose `MatchMakerTheme.kt`, `MainActivity.kt`, `AppNavHost.kt` (all 6 screens wired), and iOS SwiftUI `ContentView.swift`.
+
+## 2026-12-28 — KMP CLI Wrapper, Modular Components & Unit Tests
+- **Gradle Wrapper**: Copied `gradlew`, `gradlew.bat`, and `gradle/wrapper/` from `android/` into `kmp/` so CLI tasks can run once `JAVA_HOME` / `ANDROID_HOME` are pointed to a Gradle-compatible JDK (note: JDK 26 is currently on PATH; Gradle 8.x/AGP 8.7 requires JDK 17 or 21).
+- **Shared ViewModel (`HomeViewModel.kt`)**: Added `lockedCategories` (per-tier lock/unlock respected by `selectIndex` and `shuffleAll`) and `filterByDayPalette` filtering.
+- **Compose Components**: Ported `DayThemeBanner.kt` and `SlotMachineTier.kt` (`HorizontalPager`, haptics, floating info pill, lock button, prev/next chevrons).
+- **Compose Screens**: Extracted `HomeScreen.kt` to `ui/screens/` and wired it in `AppNavHost.kt`.
+- **Unit Tests**: Added `DayColorRulesTest.kt` in `kmp/shared/src/commonTest/`.
+
+## 2026-12-28 — Modularized Remaining KMP Compose Screens
+- **Added**: `WardrobeScreen.kt` (category filter chips, grid cards, favorite & delete actions), `OutfitsScreen.kt` (empty state, day tag chip, delete), `PlannerScreen.kt` (completion toggle, event metadata, delete), `RulesScreen.kt` (today highlight, full color swatches), and `SettingsScreen.kt` (grid column selector, toggles, reset confirmation dialog).
+- **Updated**: Slimmed `AppNavHost.kt` to navigation-only wiring for all 6 modular screens.
+
+## 2026-12-28 — Verified KMP `:shared:testDebugUnitTest` Build & Tests
+- **Gradle wrapper**: Switched `kmp/gradle/wrapper/gradle-wrapper.properties` from `gradle-9.4.1-bin.zip` to cached `gradle-8.13-bin.zip` (matches AGP 8.7.3 + Kotlin 2.1.0).
+- **Verified**: `.\gradlew.bat :shared:testDebugUnitTest --no-daemon` passed (`BUILD SUCCESSFUL`, 17 actionable tasks) using JDK 21 (`C:\Program Files\Java\jdk-21.0.10`) and `ANDROID_HOME=C:\Users\Curtis\AppData\Local\Android\Sdk`. Room KMP schema exported via `copyRoomSchemas`.
+
+## 2026-12-28 — Verified KMP `:composeApp:compileDebugKotlin`
+- **Fixed**: Added `createDatabase(...)` helper in `DatabaseBuilder.android.kt` and `DatabaseBuilder.ios.kt` and updated `MainActivity.kt` so `:composeApp` does not require `androidx.room.RoomDatabase.Builder` on its compile classpath.
+- **Verified**: `.\gradlew.bat :composeApp:compileDebugKotlin --no-daemon` passed (`BUILD SUCCESSFUL` in 39s, 27 tasks) with zero errors and zero warnings.
+
+## 2026-12-28 — KMP Feature Parity Complete (Ready to Promote to Root)
+- **Build Script**: Added `kmp/build_android.ps1` mirroring `Stat_resharer/build_android.ps1` (JDK 21 preference, `ANDROID_HOME` detection, target/ABI selection, optional unit tests, iteration-numbered export to `_iterative_development`, keystore helper, and optional `adb install`).
+- **Wardrobe Add-Item Sheet**: Added `AddWardrobeItemSheet.kt` with Android native `PickVisualMedia` image picker, name, category chips, color presets, and tags; wired via FAB in `WardrobeScreen.kt`.
+- **Planner Event Creator**: Added `AddPlannerEventDialog.kt` (event title, date, time, location, notes); wired via FAB in `PlannerScreen.kt`.
+- **Background Removal (Android)**: Implemented `BackgroundRemover.android.kt` with `BitmapFactory` downsampling to max 1080px, Remove.bg multipart upload via `HttpURLConnection`, and local PNG fallback in `wardrobe_cutouts/`.
+- **Verified**: Both `:shared:testDebugUnitTest` and `:composeApp:compileDebugKotlin` passed (`BUILD SUCCESSFUL`, zero errors, zero warnings in `:composeApp`).
+
+## 2026-12-28 — Promoted KMP to Root & Purged React Native / Expo
+- **Removed**: `src/`, `android/`, `node_modules/`, `.expo/`, `app.json`, `eas.json`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.js`, `expo-env.d.ts`.
+- **Promoted**: Moved all KMP project files from `kmp/` to the repository root (`settings.gradle.kts`, `build.gradle.kts`, `gradle/`, `gradlew`, `gradlew.bat`, `build_android.ps1`, `shared/`, `composeApp/`, `iosApp/`).
+- **Updated**: `.gitignore` replaced with KMP/Gradle/Android/iOS ignore rules.
