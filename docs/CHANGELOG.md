@@ -131,3 +131,8 @@
 - **Updated**: Moved `androidx-sqlite-bundled` from `commonMain` to `iosMain` and added `androidx-sqlite-framework` to `androidMain` in `gradle/libs.versions.toml` and `shared/build.gradle.kts`.
 - **Updated**: Switched `DatabaseBuilder.android.kt` to `AndroidSQLiteDriver()`; `DatabaseBuilder.ios.kt` keeps `BundledSQLiteDriver()`.
 - **Verified**: `:shared:testDebugUnitTest :composeApp:assembleRelease -PtargetAbi=arm64-v8a --no-daemon` passed (`BUILD SUCCESSFUL`). Release APK dropped from **3.22 MB** to **~1.55 MB** (**-91.6%** from original 18.41 MB).
+
+## 2026-12-28 — GitHub Actions CI/CD Workflows (Android & iOS) & Debug-Signed Releases
+- **Added**: `.github/workflows/android-release.yml` — runs `:shared:testDebugUnitTest`, builds debug-signed `arm64-v8a` and `universal` release APKs, quantizes exact APK & component sizes to `$GITHUB_STEP_SUMMARY` and release notes, uploads artifacts, and publishes/updates GitHub Release (`latest` or `v*` tag).
+- **Added**: `.github/workflows/ios-release.yml` — builds KMP `Shared.framework` (`iosArm64` + `iosSimulatorArm64`), packages `Shared.xcframework` + `iosApp/`, quantizes framework sizes to `$GITHUB_STEP_SUMMARY` and release notes, uploads artifacts, and appends to GitHub Release.
+- **Updated**: `composeApp/build.gradle.kts` sets `signingConfig = signingConfigs.getByName("debug")` on `release` so APKs are directly sideloadable until a release keystore is configured.

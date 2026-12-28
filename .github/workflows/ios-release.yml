@@ -1,0 +1,104 @@
+name: iOS Build, Quantize & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "composeApp/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ios:
+    name: Build Shared iOS Frameworks
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build KMP Shared frameworks (iosArm64 & iosSimulatorArm64)
+        run: |
+          ./gradlew :shared:linkReleaseFrameworkIosArm64 :shared:linkReleaseFrameworkIosSimulatorArm64 --no-daemon
+
+      - name: Package XCFramework & SwiftUI bundle for sideloading / Xcode
+        run: |
+          xcodebuild -create-xcframework \
+            -framework shared/build/bin/iosArm64/releaseFramework/Shared.framework \
+            -framework shared/build/bin/iosSimulatorArm64/releaseFramework/Shared.framework \
+            -output Shared.xcframework
+          zip -qry MatchMaker-iOS-Shared.xcframework.zip Shared.xcframework iosApp/
+
+      - name: Quantize iOS framework sizes
+        shell: python3
+        run: |
+          import os
+
+          def dir_size(path):
+              total = 0
+              for root, _, files in os.walk(path):
+                  for name in files:
+                      total += os.path.getsize(os.path.join(root, name))
+              return total
+
+          zip_path = "MatchMaker-iOS-Shared.xcframework.zip"
+          zip_bytes = os.path.getsize(zip_path)
+          arm_bytes = dir_size("shared/build/bin/iosArm64/releaseFramework/Shared.framework")
+          sim_bytes = dir_size("shared/build/bin/iosSimulatorArm64/releaseFramework/Shared.framework")
+
+          lines = [
+              "## iOS App / Framework Size Report",
+              "",
+              "| Artifact | Size (MB) | Size (Bytes) | Notes |",
+              "|---|---:|---:|---|",
+              f"| `{zip_path}` | **{zip_bytes / (1024*1024):.2f} MB** | {zip_bytes:,} | Shared XCFramework + `iosApp/` SwiftUI source |",
+              f"| `Shared.framework` (iosArm64) | {arm_bytes / (1024*1024):.2f} MB | {arm_bytes:,} | Device slice (includes `BundledSQLiteDriver`) |",
+              f"| `Shared.framework` (iosSimulatorArm64) | {sim_bytes / (1024*1024):.2f} MB | {sim_bytes:,} | Simulator slice |",
+              "",
+              "> **Sideloading note:** Add an Xcode project (`iosApp.xcodeproj`) in `iosApp/` to extend this workflow to archive and emit an unsigned `.ipa` for AltStore / Sideloadly.",
+          ]
+
+          report = "\n".join(lines) + "\n"
+          with open("ios-size-report.md", "w") as f:
+              f.write(report)
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a") as f:
+                  f.write(report)
+          print(report)
+
+      - name: Upload iOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MatchMaker-iOS-XCFramework
+          path: |
+            MatchMaker-iOS-Shared.xcframework.zip
+            ios-size-report.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Latest Build' }}
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          append_body: true
+          body_path: ios-size-report.md
+          files: |
+            MatchMaker-iOS-Shared.xcframework.zip

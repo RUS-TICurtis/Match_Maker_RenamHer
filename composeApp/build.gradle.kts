@@ -30,6 +30,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            // Use debug signing by default so release APKs are directly sideloadable
+            // until a release keystore is configured.
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
